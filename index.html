@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="산업기사 카드">
+<meta name="theme-color" content="#1B1F3B">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>산업기사 단답 카드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EDEAE0;
+    --paper-line:#CFC9B4;
+    --card:#FBFAF6;
+    --ink:#1B1F3B;
+    --ink-soft:#4A4E68;
+    --marker:#1E3A8A;
+    --red:#C81E3A;
+    --red-dim:#E7B9C0;
+    --gold:#B8862B;
+    --ring:#8C8875;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      linear-gradient(var(--paper-line) 1px, transparent 1px) 0 0/100% 28px,
+      var(--paper);
+    color:var(--ink);
+    font-family:'Noto Sans KR', sans-serif;
+    min-height:100vh;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .app{
+    max-width:480px;
+    margin:0 auto;
+    min-height:100vh;
+    padding:0 0 40px;
+    position:relative;
+  }
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:22px 20px 14px;
+  }
+  .brand{
+    font-family:'Black Han Sans', sans-serif;
+    font-size:22px;
+    letter-spacing:1px;
+    color:var(--ink);
+  }
+  .brand span{color:var(--red);}
+  .brand-sub{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--ink-soft);
+    letter-spacing:1px;
+    margin-top:2px;
+  }
+  .icon-btn{
+    width:38px;height:38px;border-radius:50%;
+    background:var(--card);
+    border:1px solid var(--paper-line);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:16px;
+    color:var(--ink);
+    cursor:pointer;
+  }
+  .icon-btn:active{transform:scale(0.94);}
+
+  .screen{ padding:0 20px; }
+  .hidden{ display:none !important; }
+
+  /* ---- deck list ---- */
+  .deck-box{
+    position:relative;
+    background:var(--card);
+    border:1px solid var(--paper-line);
+    border-left:10px solid var(--ink);
+    border-radius:4px;
+    padding:16px 16px 16px 18px;
+    margin-bottom:14px;
+    cursor:pointer;
+  }
+  .deck-box::before{
+    content:'';
+    position:absolute; left:-1px; top:14px; bottom:14px; width:2px;
+    background: repeating-linear-gradient(180deg, var(--ring) 0 3px, transparent 3px 9px);
+    left:-8px;
+  }
+  .deck-top{ display:flex; justify-content:space-between; align-items:baseline; }
+  .deck-name{ font-size:16px; font-weight:700; }
+  .deck-code{ font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--ink-soft); }
+  .deck-meta{ display:flex; gap:14px; margin-top:10px; }
+  .deck-stat{ font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--ink-soft); }
+  .deck-stat b{ color:var(--ink); font-size:13px; }
+  .deck-bar{ height:5px; background:#E3DFCF; border-radius:3px; margin-top:10px; overflow:hidden; }
+  .deck-bar-fill{ height:100%; background:var(--marker); }
+
+  .add-deck{
+    width:100%;
+    background:transparent;
+    border:2px dashed var(--paper-line);
+    border-radius:4px;
+    padding:16px;
+    font-family:'Noto Sans KR', sans-serif;
+    font-size:14px;
+    color:var(--ink-soft);
+    cursor:pointer;
+  }
+  .add-deck:active{ background:rgba(0,0,0,0.03); }
+
+  h2.section-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:2px;
+    color:var(--ink-soft);
+    text-transform:uppercase;
+    margin:6px 0 10px;
+    font-weight:600;
+  }
+
+  /* ---- deck detail ---- */
+  .header-row{ display:flex; align-items:center; gap:10px; padding:16px 20px 6px; }
+  .header-row h1{ font-family:'Black Han Sans'; font-size:19px; margin:0; flex:1; }
+  .subactions{ display:flex; gap:8px; padding:0 20px 14px; }
+  .pill-btn{
+    flex:1;
+    background:var(--card);
+    border:1px solid var(--paper-line);
+    border-radius:20px;
+    padding:11px 10px;
+    font-size:13px;
+    font-weight:500;
+    color:var(--ink);
+    cursor:pointer;
+    text-align:center;
+  }
+  .pill-btn.primary{ background:var(--ink); color:#fff; border-color:var(--ink); }
+  .pill-btn:active{ transform:scale(0.97); }
+
+  .card-row{
+    display:flex; justify-content:space-between; align-items:flex-start;
+    background:var(--card); border:1px solid var(--paper-line);
+    border-radius:6px; padding:12px 14px; margin-bottom:8px;
+  }
+  .card-row .q{ font-size:13px; color:var(--ink); margin:0 0 4px; }
+  .card-row .a{ font-size:13px; color:var(--marker); font-weight:600; margin:0; }
+  .card-row .rowbtns{ display:flex; gap:6px; }
+  .mini-btn{
+    width:28px;height:28px;border-radius:50%;
+    border:1px solid var(--paper-line); background:#fff;
+    font-size:13px; color:var(--ink-soft); cursor:pointer;
+  }
+
+  textarea, input[type=text]{
+    width:100%;
+    font-family:'Noto Sans KR', sans-serif;
+    font-size:14px;
+    border:1px solid var(--paper-line);
+    border-radius:6px;
+    background:#fff;
+    padding:11px 12px;
+    color:var(--ink);
+  }
+  textarea:focus, input[type=text]:focus{ outline:2px solid var(--marker); outline-offset:1px; }
+  label.field-label{ font-size:12px; color:var(--ink-soft); display:block; margin:12px 0 5px; }
+
+  .modal-back{
+    position:fixed; inset:0; background:rgba(27,31,59,0.45);
+    display:flex; align-items:flex-end; justify-content:center; z-index:50;
+  }
+  .modal-sheet{
+    background:var(--paper); width:100%; max-width:480px;
+    border-radius:18px 18px 0 0; padding:20px 20px 26px;
+    max-height:82vh; overflow-y:auto;
+  }
+  .modal-title{ font-family:'Black Han Sans'; font-size:18px; margin:0 0 4px; }
+  .modal-hint{ font-size:12px; color:var(--ink-soft); margin:0 0 14px; }
+  .modal-actions{ display:flex; gap:8px; margin-top:16px; }
+
+  /* ---- study screen ---- */
+  .study-top{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:16px 20px 8px;
+    font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--ink-soft);
+  }
+  .omr-progress{ display:flex; gap:4px; padding:0 20px 10px; flex-wrap:wrap; }
+  .omr-dot{
+    width:16px;height:16px;border-radius:50%;
+    border:1.5px solid var(--ring);
+    flex-shrink:0;
+  }
+  .omr-dot.done-correct{ background:var(--card); border-color:var(--red); position:relative; }
+  .omr-dot.done-correct::after{ content:'○'; position:absolute; inset:0; color:var(--red); font-size:13px; line-height:14px; text-align:center; }
+  .omr-dot.done-wrong{ position:relative; }
+  .omr-dot.done-wrong::after{ content:'✕'; position:absolute; inset:0; color:var(--red); font-size:11px; line-height:15px; text-align:center; font-weight:700; }
+  .omr-dot.current{ border-color:var(--marker); border-width:2px; }
+
+  .flash-wrap{ padding:6px 20px 10px; }
+  .flashcard{
+    position:relative;
+    background:var(--card);
+    border:1px solid var(--paper-line);
+    border-radius:10px;
+    min-height:190px;
+    padding:26px 22px 22px;
+    display:flex; flex-direction:column; justify-content:center;
+    box-shadow:0 1px 0 var(--paper-line);
+  }
+  .flash-index{
+    font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--ring);
+    letter-spacing:1px; margin-bottom:10px;
+  }
+  .flash-q{ font-size:17px; line-height:1.55; color:var(--ink); font-weight:500; }
+  .flash-a-reveal{ font-size:15px; color:var(--marker); font-weight:700; margin-top:14px; }
+  .stamp{
+    position:absolute; top:14px; right:16px;
+    width:56px; height:56px;
+    display:flex; align-items:center; justify-content:center;
+    opacity:0; transform:rotate(-14deg) scale(0.6);
+  }
+  .stamp.show{ animation: stampin 0.32s ease-out forwards; }
+  @keyframes stampin{
+    0%{ opacity:0; transform:rotate(-14deg) scale(0.4); }
+    60%{ opacity:1; transform:rotate(-14deg) scale(1.12); }
+    100%{ opacity:1; transform:rotate(-14deg) scale(1); }
+  }
+  .stamp svg{ width:100%; height:100%; }
+
+  .answer-row{ padding:2px 20px 0; }
+  .answer-line{ display:flex; gap:8px; align-items:center; }
+  .answer-line input{ flex:1; font-size:16px; padding:12px 14px; }
+  .go-btn{
+    width:52px;height:44px; flex-shrink:0;
+    background:var(--ink); color:#fff; border:none; border-radius:6px;
+    font-size:14px; font-weight:600; cursor:pointer;
+  }
+  .go-btn:active{ transform:scale(0.96); }
+  .go-btn:disabled{ background:#B8B6A9; }
+
+  .next-row{ padding:12px 20px 0; }
+  .next-btn{
+    width:100%; background:var(--marker); color:#fff; border:none;
+    border-radius:6px; padding:13px; font-size:14px; font-weight:600; cursor:pointer;
+  }
+
+  .study-stats{ display:flex; gap:10px; padding:16px 20px 4px; }
+  .stat-box{ flex:1; background:var(--card); border:1px solid var(--paper-line); border-radius:6px; padding:10px 8px; text-align:center; }
+  .stat-box .num{ font-family:'IBM Plex Mono', monospace; font-size:19px; font-weight:600; color:var(--ink); }
+  .stat-box .lbl{ font-size:11px; color:var(--ink-soft); margin-top:2px; }
+
+  /* ---- result ---- */
+  .result-card{
+    background:var(--card); border:1px solid var(--paper-line); border-radius:10px;
+    padding:26px 22px; text-align:center; margin:10px 20px;
+  }
+  .result-score{ font-family:'Black Han Sans'; font-size:44px; color:var(--red); }
+  .result-label{ font-size:13px; color:var(--ink-soft); margin-top:2px; }
+  .empty{ text-align:center; padding:50px 20px; color:var(--ink-soft); font-size:13px; }
+  .empty-title{ font-family:'Black Han Sans'; font-size:17px; color:var(--ink); margin-bottom:6px; }
+
+  ::-webkit-scrollbar{ display:none; }
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+
+<script>
+const STORAGE_KEY = 'sanupgisa_card_app_v1';
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  return {
+    decks: [
+      {
+        id:'deck_sample_elec',
+        name:'전기산업기사 필수 용어',
+        code:'EE-101',
+        cards:[
+          {id:'c1', q:'전류의 흐름을 방해하는 성질', a:'저항'},
+          {id:'c2', q:'1초당 1쿨롱의 전하가 이동할 때 흐르는 전류의 크기', a:'1암페어/암페어'},
+          {id:'c3', q:'코일에 흐르는 전류의 변화를 방해하려는 성질', a:'인덕턴스'},
+          {id:'c4', q:'두 도체 사이에 전하를 저장하는 능력', a:'정전용량/커패시턴스'},
+          {id:'c5', q:'전류는 전압에 비례하고 저항에 반비례한다는 법칙', a:'옴의 법칙'},
+          {id:'c6', q:'교류 회로에서 전압과 전류의 위상차의 코사인 값', a:'역률'},
+          {id:'c7', q:'유도전동기에서 회전자기장과 회전자 속도 차이의 비율', a:'슬립'},
+          {id:'c8', q:'변압기 1차 권선과 2차 권선의 감은 횟수 비율', a:'권수비'},
+          {id:'c9', q:'감전 사고 예방을 위해 전기설비를 대지와 연결하는 것', a:'접지'},
+          {id:'c10', q:'누설전류를 감지하여 회로를 자동 차단하는 안전장치', a:'누전차단기'}
+        ],
+        progress:{}
+      }
+    ]
+  };
+}
+
+function saveState(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+}
+
+let state = loadState();
+let view = { screen:'home', deckId:null, session:null };
+
+function uid(prefix){ return prefix + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+function getDeck(id){ return state.decks.find(d=>d.id===id); }
+
+function deckStats(deck){
+  const total = deck.cards.length;
+  let seen=0, correct=0;
+  deck.cards.forEach(c=>{
+    const p = deck.progress[c.id];
+    if(p && p.seen){ seen++; if(p.lastCorrect) correct++; }
+  });
+  return {total, seen, correct};
+}
+
+function normalize(s){ return (s||'').replace(/\s+/g,'').toLowerCase(); }
+
+function isCorrect(userInput, answerField){
+  const accepted = answerField.split('/').map(a=>normalize(a)).filter(Boolean);
+  const u = normalize(userInput);
+  return accepted.includes(u);
+}
+
+function esc(s){
+  return (s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ---------------- rendering ---------------- */
+
+function render(){
+  const app = document.getElementById('app');
+  if(view.screen==='home') app.innerHTML = renderHome();
+  else if(view.screen==='deck') app.innerHTML = renderDeck();
+  else if(view.screen==='study') app.innerHTML = renderStudy();
+  else if(view.screen==='result') app.innerHTML = renderResult();
+  wireEvents();
+}
+
+function renderHome(){
+  let decksHtml = '';
+  if(state.decks.length===0){
+    decksHtml = `<div class="empty"><div class="empty-title">카드 세트가 없습니다</div>아래 버튼으로 첫 학습 카드 세트를 만들어 보세요.</div>`;
+  } else {
+    decksHtml = state.decks.map(d=>{
+      const s = deckStats(d);
+      const pct = s.total? Math.round(s.seen/s.total*100) : 0;
+      return `
+      <div class="deck-box" data-open-deck="${d.id}">
+        <div class="deck-top">
+          <div class="deck-name">${esc(d.name)}</div>
+          <div class="deck-code">${esc(d.code||'')}</div>
+        </div>
+        <div class="deck-meta">
+          <div class="deck-stat"><b>${s.total}</b> 문항</div>
+          <div class="deck-stat"><b>${s.seen}</b> 학습</div>
+          <div class="deck-stat"><b>${s.seen? Math.round(s.correct/s.seen*100):0}%</b> 정답률</div>
+        </div>
+        <div class="deck-bar"><div class="deck-bar-fill" style="width:${pct}%"></div></div>
+      </div>`;
+    }).join('');
+  }
+
+  return `
+    <div class="topbar">
+      <div>
+        <div class="brand">단답<span>카드</span></div>
+        <div class="brand-sub">산업기사 암기노트</div>
+      </div>
+      <div class="icon-btn" data-action="about">?</div>
+    </div>
+    <div class="screen">
+      <h2 class="section-label">내 카드 세트</h2>
+      ${decksHtml}
+      <button class="add-deck" data-action="new-deck">+ 새 카드 세트 만들기</button>
+    </div>
+  `;
+}
+
+function renderDeck(){
+  const deck = getDeck(view.deckId);
+  if(!deck){ view.screen='home'; return renderHome(); }
+  const s = deckStats(deck);
+  const wrongCards = deck.cards.filter(c=>{
+    const p = deck.progress[c.id];
+    return p && p.seen && !p.lastCorrect;
+  });
+
+  const cardsHtml = deck.cards.map(c=>`
+    <div class="card-row">
+      <div style="flex:1; min-width:0;">
+        <p class="q">${esc(c.q)}</p>
+        <p class="a">${esc(c.a)}</p>
+      </div>
+      <div class="rowbtns">
+        <button class="mini-btn" data-edit-card="${c.id}">✎</button>
+        <button class="mini-btn" data-del-card="${c.id}">✕</button>
+      </div>
+    </div>
+  `).join('') || `<div class="empty" style="padding:30px 0;">아직 카드가 없습니다. 아래에서 추가해보세요.</div>`;
+
+  const wrongHtml = wrongCards.length ? `
+    <h2 class="section-label" style="margin-top:24px;">오답노트 (${wrongCards.length})</h2>
+    ${wrongCards.map(c=>`
+      <div class="card-row">
+        <div style="flex:1;">
+          <p class="q">${esc(c.q)}</p>
+          <p class="a">${esc(c.a)}</p>
+        </div>
+      </div>
+    `).join('')}
+  ` : '';
+
+  return `
+    <div class="header-row">
+      <div class="icon-btn" data-action="home">‹</div>
+      <h1>${esc(deck.name)}</h1>
+      <div class="icon-btn" data-action="delete-deck">🗑</div>
+    </div>
+    <div class="subactions">
+      <button class="pill-btn primary" data-action="start-study">학습 시작</button>
+      <button class="pill-btn" data-action="add-card">카드 추가</button>
+      <button class="pill-btn" data-action="bulk-import">일괄 추가</button>
+    </div>
+    <div class="screen">
+      <h2 class="section-label">카드 목록 (${s.total})</h2>
+      ${cardsHtml}
+      ${wrongHtml}
+    </div>
+  `;
+}
+
+function renderStudy(){
+  const sess = view.session;
+  const deck = getDeck(view.deckId);
+  if(!sess || !deck){ view.screen='deck'; return renderDeck(); }
+
+  const idx = sess.idx;
+  const order = sess.order;
+  if(idx >= order.length){
+    view.screen='result';
+    return renderResult();
+  }
+  const card = deck.cards.find(c=>c.id===order[idx]);
+
+  const dots = order.map((cid,i)=>{
+    let cls = 'omr-dot';
+    if(i === idx) cls += ' current';
+    else if(sess.results[cid]===true) cls += ' done-correct';
+    else if(sess.results[cid]===false) cls += ' done-wrong';
+    return `<div class="${cls}"></div>`;
+  }).join('');
+
+  const revealed = sess.revealed;
+  const stampType = sess.lastStamp;
+
+  return `
+    <div class="study-top">
+      <span>${esc(deck.name)}</span>
+      <span data-action="end-study" style="text-decoration:underline; cursor:pointer;">종료</span>
+    </div>
+    <div class="omr-progress">${dots}</div>
+    <div class="flash-wrap">
+      <div class="flashcard">
+        <div class="flash-index">문제 ${idx+1} / ${order.length}</div>
+        <div class="flash-q">${esc(card.q)}</div>
+        ${revealed ? `<div class="flash-a-reveal">정답: ${esc(card.a.split('/')[0])}</div>` : ''}
+        ${stampType ? `<div class="stamp show">${stampSvg(stampType)}</div>` : ''}
+      </div>
+    </div>
+    ${!revealed ? `
+    <div class="answer-row">
+      <div class="answer-line">
+        <input type="text" id="answer-input" placeholder="정답을 입력하세요" autocomplete="off" autocapitalize="off" autocorrect="off">
+        <button class="go-btn" data-action="submit-answer">채점</button>
+      </div>
+    </div>
+    ` : `
+    <div class="next-row">
+      <button class="next-btn" data-action="next-card">${idx+1 < order.length ? '다음 카드' : '결과 보기'}</button>
+    </div>
+    `}
+    <div class="study-stats">
+      <div class="stat-box"><div class="num">${sess.correctCount}</div><div class="lbl">정답</div></div>
+      <div class="stat-box"><div class="num">${sess.wrongCount}</div><div class="lbl">오답</div></div>
+      <div class="stat-box"><div class="num">${order.length - idx - (revealed?0:1) }</div><div class="lbl">남음</div></div>
+    </div>
+  `;
+}
+
+function stampSvg(type){
+  if(type==='correct'){
+    return `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="none" stroke="#C81E3A" stroke-width="7"/></svg>`;
+  }
+  return `<svg viewBox="0 0 100 100"><line x1="22" y1="22" x2="78" y2="78" stroke="#C81E3A" stroke-width="7" stroke-linecap="round"/><line x1="78" y1="22" x2="22" y2="78" stroke="#C81E3A" stroke-width="7" stroke-linecap="round"/></svg>`;
+}
+
+function renderResult(){
+  const sess = view.session;
+  const deck = getDeck(view.deckId);
+  const total = sess.order.length;
+  const pct = total? Math.round(sess.correctCount/total*100) : 0;
+  return `
+    <div class="header-row">
+      <div class="icon-btn" data-action="deck-from-result">‹</div>
+      <h1>학습 결과</h1>
+      <div></div>
+    </div>
+    <div class="result-card">
+      <div class="result-score">${pct}<span style="font-size:22px;">%</span></div>
+      <div class="result-label">${sess.correctCount} / ${total} 문항 정답</div>
+    </div>
+    <div class="subactions">
+      <button class="pill-btn primary" data-action="restart-study">다시 학습하기</button>
+      <button class="pill-btn" data-action="deck-from-result">카드 목록으로</button>
+    </div>
+  `;
+}
+
+/* ---------------- modals ---------------- */
+
+function openModal(html){
+  const back = document.createElement('div');
+  back.className='modal-back';
+  back.id='modal-back';
+  back.innerHTML = `<div class="modal-sheet">${html}</div>`;
+  back.addEventListener('click', e=>{ if(e.target===back) closeModal(); });
+  document.body.appendChild(back);
+}
+function closeModal(){
+  const el = document.getElementById('modal-back');
+  if(el) el.remove();
+}
+
+function modalNewDeck(){
+  openModal(`
+    <div class="modal-title">새 카드 세트</div>
+    <div class="modal-hint">종목명을 입력하세요. 예: 정보처리산업기사, 위험물산업기사</div>
+    <label class="field-label">세트 이름</label>
+    <input type="text" id="new-deck-name" placeholder="예: 정보처리산업기사 용어">
+    <label class="field-label">과목 코드 (선택)</label>
+    <input type="text" id="new-deck-code" placeholder="예: IT-101">
+    <div class="modal-actions">
+      <button class="pill-btn" data-action="close-modal">취소</button>
+      <button class="pill-btn primary" data-action="confirm-new-deck">만들기</button>
+    </div>
+  `);
+}
+
+function modalAddCard(editId){
+  const deck = getDeck(view.deckId);
+  const existing = editId ? deck.cards.find(c=>c.id===editId) : null;
+  openModal(`
+    <div class="modal-title">${existing? '카드 수정':'카드 추가'}</div>
+    <div class="modal-hint">문제(정의/설명)와 정답(단답형 용어)을 입력하세요. 정답이 여러 표현이면 / 로 구분합니다.</div>
+    <label class="field-label">문제</label>
+    <textarea id="card-q" rows="3" placeholder="예: 전류의 흐름을 방해하는 성질">${esc(existing?existing.q:'')}</textarea>
+    <label class="field-label">정답</label>
+    <input type="text" id="card-a" placeholder="예: 저항" value="${esc(existing?existing.a:'')}">
+    <div class="modal-actions">
+      <button class="pill-btn" data-action="close-modal">취소</button>
+      <button class="pill-btn primary" data-action="confirm-add-card" data-edit-id="${existing?existing.id:''}">저장</button>
+    </div>
+  `);
+}
+
+function modalBulkImport(){
+  openModal(`
+    <div class="modal-title">카드 일괄 추가</div>
+    <div class="modal-hint">한 줄에 하나씩, "문제::정답" 형식으로 붙여넣으세요.</div>
+    <textarea id="bulk-text" rows="8" placeholder="전류의 흐름을 방해하는 성질::저항
+코일에 흐르는 전류의 변화를 방해하려는 성질::인덕턴스"></textarea>
+    <div class="modal-actions">
+      <button class="pill-btn" data-action="close-modal">취소</button>
+      <button class="pill-btn primary" data-action="confirm-bulk-import">추가하기</button>
+    </div>
+  `);
+}
+
+function modalAbout(){
+  openModal(`
+    <div class="modal-title">사용 방법</div>
+    <div class="modal-hint" style="line-height:1.6;">
+      1. 카드 세트를 만들고 문제/정답을 등록합니다.<br>
+      2. 학습 시작을 눌러 정답을 입력하며 암기합니다.<br>
+      3. 오답은 자동으로 카드 목록의 오답노트에 모입니다.<br><br>
+      아이폰에서 앱처럼 쓰려면: Safari 하단 공유 버튼 → "홈 화면에 추가"를 누르세요.
+    </div>
+    <div class="modal-actions">
+      <button class="pill-btn primary" data-action="close-modal">확인</button>
+    </div>
+  `);
+}
+
+/* ---------------- actions ---------------- */
+
+function wireEvents(){
+  document.querySelectorAll('[data-open-deck]').forEach(el=>{
+    el.addEventListener('click', ()=>{ view.deckId = el.getAttribute('data-open-deck'); view.screen='deck'; render(); });
+  });
+  document.querySelectorAll('[data-action]').forEach(el=>{
+    el.addEventListener('click', ()=>handleAction(el));
+  });
+  document.querySelectorAll('[data-edit-card]').forEach(el=>{
+    el.addEventListener('click', ()=>modalAddCard(el.getAttribute('data-edit-card')));
+  });
+  document.querySelectorAll('[data-del-card]').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      const deck = getDeck(view.deckId);
+      deck.cards = deck.cards.filter(c=>c.id!==el.getAttribute('data-del-card'));
+      delete deck.progress[el.getAttribute('data-del-card')];
+      saveState(); render();
+    });
+  });
+  const answerInput = document.getElementById('answer-input');
+  if(answerInput){
+    answerInput.focus();
+    answerInput.addEventListener('keydown', e=>{
+      if(e.key==='Enter') submitAnswer();
+    });
+  }
+}
+
+function handleAction(el){
+  const action = el.getAttribute('data-action');
+  if(action==='about') modalAbout();
+  else if(action==='new-deck') modalNewDeck();
+  else if(action==='close-modal') closeModal();
+  else if(action==='home'){ view.screen='home'; render(); }
+  else if(action==='delete-deck'){
+    if(confirm('이 카드 세트를 삭제할까요?')){
+      state.decks = state.decks.filter(d=>d.id!==view.deckId);
+      saveState(); view.screen='home'; render();
+    }
+  }
+  else if(action==='add-card') modalAddCard(null);
+  else if(action==='bulk-import') modalBulkImport();
+  else if(action==='confirm-new-deck'){
+    const name = document.getElementById('new-deck-name').value.trim();
+    const code = document.getElementById('new-deck-code').value.trim();
+    if(!name){ alert('세트 이름을 입력하세요.'); return; }
+    const d = {id:uid('deck'), name, code, cards:[], progress:{}};
+    state.decks.push(d);
+    saveState(); closeModal();
+    view.deckId = d.id; view.screen='deck'; render();
+  }
+  else if(action==='confirm-add-card'){
+    const q = document.getElementById('card-q').value.trim();
+    const a = document.getElementById('card-a').value.trim();
+    if(!q || !a){ alert('문제와 정답을 모두 입력하세요.'); return; }
+    const editId = el.getAttribute('data-edit-id');
+    const deck = getDeck(view.deckId);
+    if(editId){
+      const c = deck.cards.find(c=>c.id===editId);
+      c.q = q; c.a = a;
+    } else {
+      deck.cards.push({id:uid('c'), q, a});
+    }
+    saveState(); closeModal(); render();
+  }
+  else if(action==='confirm-bulk-import'){
+    const text = document.getElementById('bulk-text').value;
+    const deck = getDeck(view.deckId);
+    let added = 0;
+    text.split('\n').forEach(line=>{
+      const parts = line.split('::');
+      if(parts.length>=2){
+        const q = parts[0].trim();
+        const a = parts.slice(1).join('::').trim();
+        if(q && a){ deck.cards.push({id:uid('c'), q, a}); added++; }
+      }
+    });
+    saveState(); closeModal(); render();
+    if(added===0) alert('추가된 카드가 없습니다. "문제::정답" 형식을 확인하세요.');
+  }
+  else if(action==='start-study' || action==='restart-study'){
+    const deck = getDeck(view.deckId);
+    if(deck.cards.length===0){ alert('먼저 카드를 추가하세요.'); return; }
+    const order = deck.cards.map(c=>c.id).sort(()=>Math.random()-0.5);
+    view.session = { idx:0, order, results:{}, revealed:false, lastStamp:null, correctCount:0, wrongCount:0 };
+    view.screen='study'; render();
+  }
+  else if(action==='end-study'){ view.screen='deck'; view.session=null; render(); }
+  else if(action==='submit-answer') submitAnswer();
+  else if(action==='next-card'){
+    const sess = view.session;
+    sess.idx += 1;
+    sess.revealed = false;
+    sess.lastStamp = null;
+    render();
+  }
+  else if(action==='deck-from-result'){ view.screen='deck'; view.session=null; render(); }
+}
+
+function submitAnswer(){
+  const sess = view.session;
+  const deck = getDeck(view.deckId);
+  const card = deck.cards.find(c=>c.id===sess.order[sess.idx]);
+  const input = document.getElementById('answer-input');
+  const val = input ? input.value : '';
+  const correct = isCorrect(val, card.a);
+
+  sess.results[card.id] = correct;
+  sess.revealed = true;
+  sess.lastStamp = correct ? 'correct' : 'wrong';
+  if(correct) sess.correctCount++; else sess.wrongCount++;
+
+  if(!deck.progress[card.id]) deck.progress[card.id] = {};
+  deck.progress[card.id].seen = true;
+  deck.progress[card.id].lastCorrect = correct;
+
+  saveState();
+  render();
+}
+
+render();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('service-worker.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
